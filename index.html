@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amer Karim — العناصر الانتقالية</title>
+<style>
+  :root{--bg:#0f1720;--card:#16222e;--line:#27394a;--ink:#e8eef4;--dim:#9db0c2;--ok:#3ddc97;--bad:#ff6b6b;--accent:#4aa8ff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Noto Naskh Arabic",Tahoma,sans-serif;line-height:1.7;padding:20px 14px 60px}
+  header{max-width:900px;margin:0 auto 22px}
+  h1{font-size:1.5rem;margin:0 0 6px}
+  .sub{color:var(--dim);font-size:.95rem;margin:0}
+  main{max-width:900px;margin:0 auto;display:grid;gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card h2{font-size:1.1rem;margin:0 0 4px}
+  .hint{color:var(--dim);font-size:.88rem;margin:0 0 14px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){.row{grid-template-columns:1fr}}
+  label{display:block;font-size:.9rem;color:var(--dim);margin-bottom:5px}
+  input,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0c141c;color:var(--ink);font-size:1rem;font-family:inherit}
+  input.ltr{direction:ltr;text-align:left;font-family:"Consolas","Courier New",monospace}
+  button{margin-top:14px;padding:10px 22px;border:0;border-radius:10px;background:var(--accent);color:#04121f;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit}
+  .out{margin-top:14px;font-size:.98rem}
+  .out table{width:100%;border-collapse:collapse}
+  .out td,.out th{padding:7px 6px;border-top:1px solid var(--line);text-align:right;vertical-align:top}
+  .out td:first-child{color:var(--dim);width:44%}
+  .out th{color:var(--dim);font-weight:600;font-size:.88rem;border-top:0}
+  .err{color:var(--bad)}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:"Consolas","Courier New",monospace}
+  code{background:#0c141c;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-family:"Consolas","Courier New",monospace;font-size:.9em;direction:ltr;unicode-bidi:isolate;display:inline-block}
+  footer{max-width:900px;margin:26px auto 0;color:var(--dim);font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>العناصر الانتقالية</h1>
+  <p class="sub">أيونات السلسلة الانتقالية الأولى: التوزيع الإلكتروني، وحالات التأكسد الشائعة، ولون الأيون في الماء، وعدد الإلكترونات المنفردة وسلوكه المغناطيسي، وسبب اللون والنشاط الحفزي. كل رقم على الصفحة يخرج من <code>lib.js</code>، وهو نفس الملف الذي يشغّل الاختبارات.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>١) أيون واحد</h2>
+    <p class="hint">مثال: <code>Fe2+</code> أو <code>Cu2+</code> أو <code>Zn2+</code>.</p>
+    <div class="row">
+      <div><label for="sym">رمز الأيون</label><input id="sym" class="ltr" value="Fe2+" autocomplete="off"></div>
+      <div><label for="pick">أو اختر</label><select id="pick"></select></div>
+    </div>
+    <button id="btnIon" type="button">اعرض الأيون</button>
+    <div class="out" id="ionout"></div>
+  </section>
+
+  <section class="card">
+    <h2>٢) جدول السلسلة</h2>
+    <p class="hint">كل أيونات السلسلة الأولى مرتبة بعدد إلكترونات d.</p>
+    <div class="out" id="tableout"></div>
+  </section>
+
+  <section class="card">
+    <h2>٣) الأيونات بلون معين</h2>
+    <p class="hint">مثال: <code>أخضر</code> أو <code>أزرق</code> أو <code>عديم</code>.</p>
+    <div class="row">
+      <div><label for="col">اللون</label><input id="col" value="أخضر" autocomplete="off"></div>
+      <div></div>
+    </div>
+    <button id="btnColour" type="button">ابحث باللون</button>
+    <div class="out" id="colourout"></div>
+  </section>
+
+  <section class="card">
+    <h2>٤) ليه الأيونات ملونة ومغناطيسية</h2>
+    <div class="out" id="whyout"></div>
+  </section>
+</main>
+<footer>Amer Karim — أداة العناصر الانتقالية للثانوية العامة. عدد الإلكترونات المنفردة من قاعدة هوند: تُملأ المدارات الخمسة فرادى أولاً ثم تُزوج.</footer>
+<script src="lib.js"></script>
+<script>
+(function () {
+  'use strict';
+  var T = window.TransitionElements;
+
+  function ltr(t) { return '<span class="ltr">' + t + '</span>'; }
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function row(label, value) { return '<tr><td>' + label + '</td><td>' + value + '</td></tr>'; }
+  function fail(id, e) { document.getElementById(id).innerHTML = '<span class="err">' + esc(e.message || e) + '</span>'; }
+  function val(id) { return document.getElementById(id).value; }
+
+  function runIon() {
+    try {
+      var a = T.ion(val('sym'));
+      document.getElementById('ionout').innerHTML = '<table>' +
+        row('الأيون', ltr(a.symbol) + ' (' + esc(a.name) + ')') +
+        row('العدد الذري', ltr(String(a.z))) +
+        row('التوزيع الإلكتروني', ltr(a.config)) +
+        row('إلكترونات d', ltr(String(a.d))) +
+        row('حالات التأكسد', ltr(a.states.join(', '))) +
+        row('اللون في الماء', esc(a.colour)) +
+        row('الإلكترونات المنفردة', ltr(String(a.unpaired))) +
+        row('السلوك المغناطيسي', esc(a.magnetic)) +
+        row('ملاحظة', esc(a.note)) +
+        '</table>';
+    } catch (e) { fail('ionout', e); }
+  }
+
+  function runTable() {
+    try {
+      var list = T.all(), i, a;
+      var h = '<table><tr><th>الأيون</th><th>التوزيع</th><th>d</th><th>منفردة</th><th>اللون</th></tr>';
+      for (i = 0; i < list.length; i++) {
+        a = T.ion(list[i].symbol);
+        h += '<tr><td>' + ltr(a.symbol) + '</td><td>' + ltr(a.config) + '</td><td>' + ltr(String(a.d)) +
+             '</td><td>' + ltr(String(a.unpaired)) + '</td><td>' + esc(a.colour) + '</td></tr>';
+      }
+      h += '</table>';
+      document.getElementById('tableout').innerHTML = h;
+    } catch (e) { fail('tableout', e); }
+  }
+
+  function runColour() {
+    try {
+      var found = T.byColour(val('col'));
+      document.getElementById('colourout').innerHTML = '<table>' +
+        row('عدد الأيونات', ltr(String(found.length))) +
+        row('الأيونات', found.map(function (s) { return ltr(s); }).join('، ')) +
+        '</table>';
+    } catch (e) { fail('colourout', e); }
+  }
+
+  function runWhy() {
+    try {
+      var w = T.why();
+      document.getElementById('whyout').innerHTML = '<table>' +
+        row('ليه ملوّنة', esc(w.coloured)) +
+        row('ليه عديمة اللون', esc(w.colourless)) +
+        row('ليه مغناطيسية', esc(w.magnetic)) +
+        row('ليه حفازات', esc(w.catalysts)) +
+        '</table>';
+    } catch (e) { fail('whyout', e); }
+  }
+
+  function fillPicker() {
+    var list = T.all(), sel = document.getElementById('pick'), i, o;
+    for (i = 0; i < list.length; i++) {
+      o = document.createElement('option');
+      o.value = list[i].symbol;
+      o.textContent = list[i].symbol;
+      sel.appendChild(o);
+    }
+    sel.addEventListener('change', function () {
+      document.getElementById('sym').value = sel.value;
+      runIon();
+    });
+  }
+
+  document.getElementById('btnIon').addEventListener('click', runIon);
+  document.getElementById('btnColour').addEventListener('click', runColour);
+  document.getElementById('sym').addEventListener('keydown', function (e) { if (e.key === 'Enter') runIon(); });
+  document.getElementById('col').addEventListener('keydown', function (e) { if (e.key === 'Enter') runColour(); });
+
+  fillPicker();
+  runIon();
+  runTable();
+  runColour();
+  runWhy();
+}());
+</script>
+</body>
+</html>
